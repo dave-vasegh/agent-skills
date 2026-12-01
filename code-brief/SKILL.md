@@ -5,7 +5,7 @@ description: Use when the user asks for a well-articulated prompt, brief or spec
 
 # Code Brief
 
-Turns a rough request into two outputs: an intent record that is committed to the repo, and a brief for a coding agent built from it. The user then chooses how the brief is delivered: **Run now** (carry it out in this session) or **Copy** (return it as a single code block to paste into any coding agent, such as Claude Code, Codex or Antigravity). No code is written or changed until the user chooses Run now.
+Turns a rough request into two outputs both committed to the repo: an intent record to be reviewed and committed by a human, and a brief for a coding agent built from it. The user then chooses how the brief is delivered: **Run now** (carry it out in the current session) or **Copy** (return it as a single code block to paste into any coding agent, such as Claude Code, Codex or Antigravity). No code is written or changed until the user chooses Run now.
 
 ## Principles
 
@@ -168,7 +168,7 @@ Then tell the user to review the file and commit it, for example `git add docs/i
 
 ## Step 4: Generate the brief
 
-Generate the brief as actionable instructions from the intent record for coding agent use. It should cover this structure:
+Generate the brief as actionable instructions from the intent record for coding agent use and save it under `docs/brief/<slug>.md`. It should cover this structure:
 
 1. **Context:** Tells the agent to read the assumptions register and start-here section before any code. Then the repo, the stack, and the relevant files to read first.
 2. **Task:** One clear statement of the change.
