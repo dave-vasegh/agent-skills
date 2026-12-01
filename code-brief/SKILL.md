@@ -120,8 +120,8 @@ Accepted on: <YYYY-MM-DD, set only at Accepted>
 ## Definition of done
 
 ## Assumptions register
-| ID | Assumption | Raised by (agent / human) | Evidence (source or none) | Status (Open / Finalised) | Resolution (Confirmed / Changed / Rejected) | Notes |
-|----|------------|---------------------------|---------------------------|---------------------------|---------------------------------------------|-------|
+| ID | Assumption | Evidence (source or none) | Status (Open / Finalised) | Resolution (Confirmed / Changed / Rejected) | Notes |
+|----|------------|---------------------------|---------------------------|---------------------------------------------|-------|
 
 ## Execution boundary
 - Agent may run:
