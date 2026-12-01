@@ -38,11 +38,9 @@ Turns a rough request into two outputs: an intent record that is committed to th
 
 ## Step 1: Tool discovery
 
-Before writing the brief, check what is available:
+Before writing the intent or the brief, check the available tools inside the session. Show the user which of them are usable, and which can be installed or configured, that helps with the change. For example, a linter, security scanner, or an MCP server.
 
-- List the skills, MCP servers and connectors visible in this chat session.
-- Suggest tools that would improve the outcome in the coding agent, such as an MCP server for the repo's cloud provider, a linter or security scanner, or a project skill.
-- Separate what is usable now from what the user must install or configure in their coding agent. Do not assume a tool exists in the coding agent because it appears in chat.
+Separate what is usable now from what the user must install or configure in their coding agent. Do not assume a tool exists in the coding agent because it appears in chat.
 
 ## Step 2: Interview
 
