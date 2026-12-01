@@ -32,8 +32,8 @@ Turns a rough request into two outputs: an intent record that is committed to th
    - there is no cost impact;
    - the change can be reverted in one step.
 
-   Anything else is **Full** mode.
-   - **Quick mode:** Interview only scope, acceptance criteria, the execution boundary, verification, and which identifiers must never be committed. Write the intent record without the security overlay and the STRIDE table, and state `Mode: Quick (not threat-modelled)` in it.
+   Anything else is **Full** mode. A change that touches the STRIDE threat model, or has any security or data impact, is always Full, even if it is small.
+   - **Quick mode:** Interview only scope, acceptance criteria, the execution boundary, rollback (question 8 in Step 2), verification, and which identifiers must never be committed. Write the intent record without the security overlay and the STRIDE table, and state `Mode: Quick (not threat-modelled)` in it. Quick mode keeps only the `Private identifiers (kept out of git)` line from the security overlay, so the git-safety rule still applies.
    - **Full mode:** Follow every step below.
 
 ## Step 1: Tool discovery
@@ -80,11 +80,11 @@ Rules for presenting assumptions:
 - Bundle closely related defaults that belong to the same decision (for example log retention, log format and log encryption) into one question. If the bundle can not be accepted, restate every default in the bundle in full, and let the user accept or change individual items. Never bundle unrelated defaults, or a critical assumption with defaults.
 - Use a question tool such as `AskUserQuestion` when possible, the user may see only the dialog. Put the full assumption text inside each question (one question per critical assumption or per bundle of related defaults, with Confirm / Change / Reject options). Never ask something like "approve A1–A7?" when the text is shown somewhere else.
 
-Do not move on until every assumption is `Finalised`. Anything still `Open` is recorded as open.
+Do not move on until every assumption is `Finalised`, unless the operator keeps an assumption `Open` with an approved default (Step 5, item 5).
 
 ## Step 3: Write the intent record
 
-Create `docs/intent/<slug>.md` in the repo with this structure:
+Create `docs/intent/<slug>.md` for human reviewers in the repo with this structure:
 
 ```markdown
 # Intent: <title>
@@ -152,12 +152,12 @@ Accepted on: <YYYY-MM-DD, set only at Accepted>
 ## Open questions
 ```
 
-Quick mode omits the security overlay and the threat model, and states `Mode: Quick (not threat-modelled)`.
+Quick mode omits the security overlay and the threat model, except for the `Private identifiers (kept out of git)` line, and states `Mode: Quick (not threat-modelled)`.
 
 Intent status lifecycle:
 
 - `Draft`: when the record is first written.
-- `Agreed`: when every assumption is `Finalised` and the user chooses Run now or Copy.
+- `Agreed`: when every assumption is `Finalised`, or the operator has kept one `Open` with an approved default (Step 5, item 5).
 - `Implemented`: when the approach steps are finished.
 - `Verified`: when every acceptance criterion has passed and the verification report is written (Step 4, item 8).
 - `Accepted`: only when a named person has reviewed the verification report and signs off. Record their name in `Accepted by:` and the date in `Accepted on:`. The agent never sets this status.
@@ -168,17 +168,16 @@ Then tell the user to review the file and commit it, for example `git add docs/i
 
 ## Step 4: Generate the brief
 
-Build the brief from the intent record. Use this structure:
+Generate the brief as actionable instructions from the intent record for coding agent use. It should cover this structure:
 
-1. **Context:** The first line always names `docs/intent/<slug>.md`, and tells the agent to read its assumptions register and start-here section before any code. Then the repo, the stack, and the relevant files to read first.
+1. **Context:** Tells the agent to read the assumptions register and start-here section before any code. Then the repo, the stack, and the relevant files to read first.
 2. **Task:** One clear statement of the change.
 3. **Constraints:** Constraints from the intent record, including the security overlay and cost guardrails.
 4. **Security requirements:** Each mitigation from the STRIDE table, written as an instruction. Also include the reversibility requirements: how to roll back or tear down, and a guard (for example a confirmation, a dry-run default or `prevent_destroy`) on every irreversible action.
-5. **Approach:** Ordered steps, with checkpoints where the agent should stop and report. Include this deviation rule: if any step finds a fact that contradicts an acceptance criterion, assumption or constraint, stop. Report the deviation, the evidence with its source, and the proposed change. Wait for approval, then record it under Overrides in the intent record and update the affected acceptance criterion before continuing. Every deviation is also listed in the verification report.
+5. **Approach:** Ordered steps, with checkpoints where the agent should stop and report. Include this deviation rule: if any step finds a fact that contradicts an acceptance criterion, assumption or constraint, stop. Report the deviation, the evidence with its source, and the proposed change. Wait for approval, then record it under Overrides in the intent record and update the affected acceptance criterion before continuing. Every deviation is also listed in the verification report. If the agent finds an `Open` assumption that it considers minor, that is also a deviation: stop, ask the operator to decide, and propose a default decision.
 6. **Verification:** Map each acceptance criterion to a test or check, and state exactly how to run it.
 7. **Do not change or run:** Explicit out-of-scope items, any protected files, the resources outside the repo that must not be affected, and every command or action outside the execution boundary.
-8. **Output:** When finished, the agent writes `docs/intent/<slug>.verification.md` and reports its path. The file contains:
-
+8. **Verification report:** When the steps are done, the agent writes a verification report to `docs/verification/<slug>.md` with this structure:
    ```markdown
    # Verification: <title>
 
@@ -202,14 +201,14 @@ Build the brief from the intent record. Use this structure:
 
    The agent does not commit this file. The owner reviews it and commits it.
 
-Checkpoints: *[Placeholder: limit on the size of each change, to be decided. Until then, checkpoints follow the approach steps in item 5.]*
+Checkpoints: the size of each change and the stop condition are set by the operator immediately before execution (Step 5, item 3), and the brief then states the chosen values. Until then, checkpoints follow the approach steps in item 5.
 
 ## Checks before delivery
 
 Run these checks on the brief before either delivery option:
 
 - Every acceptance criterion maps to a verification step.
-- In Full mode, every STRIDE row with a threat has a mitigation or an open question.
+- In Full mode, every STRIDE row with a threat is `Mitigated` with a written mitigation, `Accepted` by the operator, or `Open` and listed under Open questions.
 - No open assumption is written as if it were finalised.
 - No two assumptions contradict each other. Any contradiction, whatever the status, is set back to `Open` and restated in full.
 - Every fact that changes over time (versions, API schemas, prices, quotas) is cited with a source, or the brief tells the agent to look it up first.
@@ -227,11 +226,13 @@ Run these checks on the brief before either delivery option:
 2. Ask the user to choose one option:
    - **Run now:** carry out the brief in this session.
    - **Copy:** return the brief as a single code block to paste or edit into any coding agent.
-3. For Run now, also ask for the checkpoint mode:
-   - **Stop at every checkpoint** (default).
-   - **Stop only on deviations or failures:** report at each checkpoint and carry on unless the deviation rule applies or a check fails.
+3. For Run now, ask the operator to set the checkpoints right before execution, and write the answers into the brief:
+   - **Checkpoint size:** how much work runs between checkpoints. Default: the approach steps in Step 4, item 5.
+   - **Stop condition:**
+     - **Stop at every checkpoint** (default).
+     - **Stop only on deviations or failures:** report at each checkpoint and carry on unless the deviation rule applies or a check fails.
 4. Offer **Run now** only if this session can actually change the repo, for example a coding agent with the repo checked out. If it cannot, for example a chat without repo access, say so and offer only **Copy**.
-5. If any assumption is still open and the user picks **Run now**, warn them first. Restate each open assumption in full in the warning, then ask them to resolve it or confirm they accept it.
+5. If any assumption is still open, restate each one in full and ask the operator to decide, for each one, either to resolve it or to keep it `Open` and proceed on a default decision that you propose. Do this before either option is carried out. Record a kept-open assumption, its default and the operator's approval under Overrides, and in its Notes.
 
 **Run now:**
 
