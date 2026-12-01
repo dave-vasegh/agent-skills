@@ -50,22 +50,19 @@ Ask questions in small groups, not all at once. Cover these areas:
 2. **Scope:** What is in scope and what is explicitly out of scope? What else lives in the target environment (account, cluster, database, shared service) that must not be affected?
 3. **Acceptance criteria:** How will someone know it works? What is the definition of done?
 4. **Priority and constraints:** Deadlines, budget, approved technology, compatibility.
-5. **Scale and cost:** Roughly how much will this handle (data volume, users, requests or runs)? Is there a budget or cost ceiling? If there is none, record "none" and move on.
-6. **Data and security:** What data is touched and how sensitive is it? Where do secrets live? Who authenticates, and how? Is anything internet-facing? Are there cost guardrails? Is the repo public, or might it become public? Which identifiers (account IDs, emails, domains, internal hostnames) must never be committed?
+5. **Scale and cost:** Roughly how much will this handle (data volume, users, requests or runs)? Is there a budget or cost ceiling? Are there cost guardrails? If there is none, record "none" and move on.
+6. **Data and security:** What data is touched and how sensitive is it? Where do secrets live? Who authenticates, and how? Is anything internet-facing? Is the repo public, or might it become public? Which identifiers (account IDs, emails, domains, internal hostnames) must never be committed?
 7. **Execution boundary:** What may the agent run? For example read-only checks, local tests, plan or dry-run, deploy, destroy, or cloud API calls. Who runs the rest, and where?
 8. **Reversibility:** How is this rolled back or torn down? What is irreversible, such as data deletion, account closure or burned email addresses? What has to survive a teardown?
 9. **Verification:** What tests, checks or manual steps prove it works?
 
 For every assumption you have made, state it in a sequential numbered list, each starting with its ID and status `Open`:
 
-> A1. **Open:** I'm assuming the service runs on AWS Lambda. Raised by: agent. Evidence: none. Confirm, change or reject?
+> A1. **Open:** I'm assuming the service runs on AWS Lambda. Evidence: none. Confirm, change or reject?
 
 **ID rule:** IDs are never reused, and kept when an assumption is amended. A rejected assumption keeps its ID.
 
-Each assumption records two things:
-
-- **Raised by:** `agent` or `human`.
-- **Evidence:** the source URL or document for any fact the assumption depends on, or `none` if it rests on the user's word alone.
+**Evidence:** the source URL or document for any fact the assumption depends on, or `none` if it rests on the user's word alone.
 
 Assumption lifecycle:
 
@@ -81,7 +78,7 @@ Rules for presenting assumptions:
 - Present small numbers of assumptions at a time, so each batch covers the relevant high priority topics.
 - Present each critical assumption on its own: one that changes the architecture, security posture, cost or scope.
 - Bundle closely related defaults that belong to the same decision (for example log retention, log format and log encryption) into one question. If the bundle can not be accepted, restate every default in the bundle in full, and let the user accept or change individual items. Never bundle unrelated defaults, or a critical assumption with defaults.
-- If you use a question tool such as `AskUserQuestion`, the user may see only the dialog. Put the full assumption text inside each question (one question per critical assumption or per bundle of related defaults, with Confirm / Change / Reject options). Never ask something like "approve A1–A7?" when the text is shown somewhere else.
+- Use a question tool such as `AskUserQuestion` when possible, the user may see only the dialog. Put the full assumption text inside each question (one question per critical assumption or per bundle of related defaults, with Confirm / Change / Reject options). Never ask something like "approve A1–A7?" when the text is shown somewhere else.
 
 Do not move on until every assumption is `Finalised`. Anything still `Open` is recorded as open.
 
