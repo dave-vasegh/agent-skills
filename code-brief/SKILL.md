@@ -203,7 +203,7 @@ Generate the brief as actionable instructions from the intent record for coding 
 
 Checkpoints: the size of each change and the stop condition are set by the operator immediately before execution (Step 5, item 3), and the brief then states the chosen values. Until then, checkpoints follow the approach steps in item 5.
 
-## Checks before delivery
+## Step 5: Checks before delivery
 
 Run these checks on the brief before either delivery option:
 
@@ -219,20 +219,19 @@ Run these checks on the brief before either delivery option:
 - The brief asks the agent to write the verification report in the format given in item 8.
 - The intent record and the brief contain no identifier the user marked as private. The brief tells the agent to keep real values in git-ignored files only.
 - Every assumption the user is asked about appears in full in the same message as the question.
+- Record any kept-open assumption, its default and the operator's approval under Overrides, and in its Notes.
 
-## Step 5: Deliver the brief
+## Step 6: Deliver the brief
 
-1. List any assumptions still marked open, each written out in full with its ID (not just the IDs), so the user can resolve them first.
-2. Ask the user to choose one option:
+1. Ask the user to choose one option:
    - **Run now:** carry out the brief in this session.
    - **Copy:** return the brief as a single code block to paste or edit into any coding agent.
-3. For Run now, ask the operator to set the checkpoints right before execution, and write the answers into the brief:
+2. For Run now, ask the operator to set the checkpoints right before execution, and write the answers into the brief:
    - **Checkpoint size:** how much work runs between checkpoints. Default: the approach steps in Step 4, item 5.
    - **Stop condition:**
      - **Stop at every checkpoint** (default).
      - **Stop only on deviations or failures:** report at each checkpoint and carry on unless the deviation rule applies or a check fails.
-4. Offer **Run now** only if this session can actually change the repo, for example a coding agent with the repo checked out. If it cannot, for example a chat without repo access, say so and offer only **Copy**.
-5. If any assumption is still open, restate each one in full and ask the operator to decide, for each one, either to resolve it or to keep it `Open` and proceed on a default decision that you propose. Do this before either option is carried out. Record a kept-open assumption, its default and the operator's approval under Overrides, and in its Notes.
+3. Offer **Run now** only if this session can actually change the repo, for example a coding agent with the repo checked out. If it cannot, for example a chat without repo access, say so and offer only **Copy**.
 
 **Run now:**
 
