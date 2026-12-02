@@ -80,7 +80,7 @@ Keep one **RAID log** (Risks, Assumptions, Issues, Dependencies) and one **secur
 
 For every risk or finding, record:
 - **ID, description, and the affected system or component**
-- **Severity and likelihood**, using the organisation's scale
+- **Likelihood and impact score**, using the scale in the section below
 - **Owner**: the person who will fix it
 - **Risk owner**: the person who can accept it, if it is not fixed
 - **Target date** and **status**
@@ -111,7 +111,7 @@ For every risk or finding, record:
 - **Trigger:** the observable condition that activates a contingency, for example "supplier API not delivered by sprint 3 start".
 - **Contingency:** the action to take when the trigger fires, and who takes it.
 
-**Acceptance rule:** Only the named risk owner accepts a risk, in writing, with an expiry date. Accepted risks are reviewed at each sprint review, and expire automatically.
+**Acceptance rule:** Only the named risk owner accepts a risk, in writing, with an expiry date. Accepted risks are reviewed at each sprint review. At their expiry date they lapse and must be accepted again.
 
 **Escalation triggers** (escalate to the sponsor within one working day):
 - any open critical vulnerability in production past the agreed fix window;
@@ -180,8 +180,8 @@ Save as `project-manifest.md` (or the name the organisation uses), and keep it u
 <Scrum with Kanban practices. Sprint length, release cadence, and the approval path for production changes.>
 
 ## 4. Milestones and dates
-| Milestone | Target date | Status | Notes |
-|-----------|-------------|--------|-------|
+| Milestone | Horizon (Now / Next / Later) | Target date or range | Status | Notes |
+|-----------|------------------------------|----------------------|--------|-------|
 
 ## 5. Team and roles
 | Role | Name | Responsibility |
