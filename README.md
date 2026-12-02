@@ -10,6 +10,8 @@ A personal toolkit of Agent SKILLs for DevSecOps fundamentals and project manage
 
 **simple-website:** Static website engineering standard
 
+**project-manager-devsecops-agile:** Project manager guide for DevSecOps agile delivery (Scrum with Kanban practices)
+
 ### Code Brief
 
 **Directory:** `code-brief/`
@@ -49,6 +51,22 @@ Build and maintain production-quality static websites using semantic HTML5, mode
 - **Accessibility:** WCAG-aligned practices, keyboard navigation, and semantic structure
 
 Use this for: landing pages, portfolios, documentation sites, blogs, multi-page static sites, and any framework-free web projects where consistency and maintainability matter.
+
+### Project Manager in DevSecOps Agile
+
+**Directory:** `project-manager-devsecops-agile/`
+
+A practical guide for a project manager delivering software with a DevSecOps team using Scrum, with Kanban practices. It covers:
+
+- **Role boundaries:** What the PM owns, and what stays with the Product Owner, security lead and risk owner
+- **Operating rhythm:** Scrum events and Kanban practices, including WIP limits and flow metrics
+- **Roadmap:** Outcome-based roadmap in Now, Next and Later horizons, with release gates, security milestones and a change log
+- **Definition of Done:** Security items built into every story, with security acceptance criteria for ready stories
+- **Risk and security debt:** RAID log and findings register, with risk identification, likelihood × impact scoring, risk appetite, triggers and contingencies, risk acceptance only by a named owner, and escalation triggers
+- **Release and change:** A release checklist with approvals recorded
+- **Project manifest:** A Markdown template for a one-page summary to share with a senior manager
+
+Use this for: planning, running or reporting on agile delivery in a DevSecOps team. It is generic and not tied to one team or project.
 
 ## How to Use
 
