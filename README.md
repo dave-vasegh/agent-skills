@@ -29,6 +29,8 @@ Turns a rough request into a versioned intent record and a Claude Code brief. Th
 
 Use this for: writing a prompt, brief or spec before asking Claude Code to build, fix, refactor or review something. Trigger it with `/code-brief`. It is not for questions about how Claude Code works or how to set it up.
 
+More details in this [LinkedIn article](https://www.linkedin.com/pulse/unspoken-assumptions-ai-driven-development-dave-vasegh-sv0sc 'Unspoken Assumptions in AI-Driven Development').
+
 ### Coding and Scripting Guidelines
 
 **Directory:** `coding-scripting-guidelines/`
