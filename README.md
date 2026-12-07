@@ -16,18 +16,18 @@ A personal toolkit of Agent SKILLs for DevSecOps fundamentals and project manage
 
 **Directory:** `code-brief/`
 
-Turns a rough request into a versioned intent record and a Claude Code brief. The operator then chooses to run the brief straight away in the current session, or to get it as a single copy-ready code block to paste or edit. No code is changed unless the operator chooses to run it. It covers:
+Turns a rough request into a versioned intent record and a Code brief. The operator then chooses to run the brief straight away in the current session, or to get it as a single copy-ready code block to paste or edit. No code is changed unless the operator chooses to run it. It covers:
 
 - **Repo and intent discovery:** Detects the repo and git state, finds any existing intent file or story with acceptance criteria, and asks only about the gaps
 - **Answer first, then size the process:** Answers a feasibility question with sources before the interview, and proposes Quick mode (small, low-risk changes) or Full mode
-- **Tool discovery:** Lists the skills, MCP servers and connectors available now, and suggests ones to install or configure in Claude Code
+- **Tool discovery:** Lists the skills, MCP servers and connectors available now, and suggests ones to install or configure in coding agent environment.
 - **Structured interview:** Intent, scope (including what else shares the target environment), acceptance criteria, constraints, scale and cost, data and security (including identifiers that must stay out of git), the execution boundary, reversibility, and verification, asked in small groups
 - **Assumptions register:** Lists every assumption for the user to confirm, change or reject, and records any still open
-- **Intent record:** Writes `docs/intent/<ts>-<slug>.md` with the execution boundary, reversibility, a security overlay, a STRIDE threat model and open questions. Dated overrides go in a separate `docs/overrides/<ts>-<slug>-overrides.md`. All files for a change share one UTC timestamp prefix, such as `20261207T143000Z`. Private identifiers are replaced with placeholders. Status moves Draft → Agreed → Implemented → Verified
-- **Claude Code brief:** One prompt with context, task, constraints, security and reversibility requirements, ordered steps with checkpoints and a deviation rule, verification mapped to each acceptance criterion, what not to change or run, and what to report back
+- **Intent record:** Writes `docs/intent/<ts>-<slug>-intent.md` with the execution boundary, reversibility, a security overlay, a STRIDE threat model and open questions. Dated overrides go in a separate `docs/overrides/<ts>-<slug>-overrides.md`. All files for a change share one simple timestamp prefix, such as `20261207`. Private identifiers are replaced with placeholders. Status moves Draft → Agreed → Implemented → Verified
+- **Code brief:** One prompt with context, task, constraints, security and reversibility requirements, ordered steps with checkpoints and a deviation rule, verification mapped to each acceptance criterion, what not to change or run, and what to report back
 - **Delivery choice:** Run the brief now in the current session (when it has repo access), stopping at every checkpoint or only on deviations, or copy it as one code block
 
-Use this for: writing a prompt, brief or spec before asking Claude Code to build, fix, refactor or review something. Trigger it with `/code-brief`. It is not for questions about how Claude Code works or how to set it up.
+Use this for: writing a prompt, brief or spec before asking the coding agent to build, fix, refactor or review something. Trigger it with `/code-brief`. It is not for questions about how Claude Code works or how to set it up.
 
 More details in this [LinkedIn article](https://www.linkedin.com/pulse/unspoken-assumptions-ai-driven-development-dave-vasegh-sv0sc 'Unspoken Assumptions in AI-Driven Development').
 
