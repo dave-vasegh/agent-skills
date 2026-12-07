@@ -5,7 +5,7 @@ description: Use when the user asks for a well-articulated prompt, brief or spec
 
 # Code Brief
 
-Turns a rough request into two outputs both committed to the repo: an intent record to be reviewed and committed by a human, and a brief for a coding agent built from it. The user then chooses how the brief is delivered: **Run now** (carry it out in the current session) or **Copy** (return it as a single code block to paste into any coding agent, such as Claude Code, Codex or Antigravity). No code is written or changed until the user chooses Run now.
+Turns a rough request into outputs committed to the repo: an intent record and its overrides log, to be reviewed and committed by a human, and a brief for a coding agent built from them. The user then chooses how the brief is delivered: **Run now** (carry it out in the current session) or **Copy** (return it as a single code block to paste into any coding agent, such as Claude Code, Codex or Antigravity). No code is written or changed until the user chooses Run now.
 
 ## Principles
 
@@ -14,15 +14,24 @@ Turns a rough request into two outputs both committed to the repo: an intent rec
 - Surface every assumption explicitly and let the user confirm, change or reject it.
 - Never refer to an assumption by ID alone. Whenever you ask the user to confirm, change or reject assumptions, restate each one in that same message. Assumptions that have not been confirmed by the user (in your thinking, in tool calls, in files or in earlier turns) do not count as shown.
 - Ambiguity is resolved by asking, not by choosing a default silently.
-- The user can override any default. Record each override and its reason.
+- The user can override any default. Record each override and its reason in the overrides file. Keep the intent file clean of overrides, so the user can focus on the final decisions.
 - Humans review decisions, evidence and verification results. The brief keeps the human's review on what matters, rather than asking them to read every line of generated code.
 - Keep the process light, and size it to the change (see Step 0). There is no review gate at this stage.
 - Do not start implementation until the user chooses Run now.
 
+## File naming
+
+Every file for one change shares the same prefix `<ts>`: a simple timestamp in date format only, for example `20261207`. Set `<ts>` once for each change, when the intent record is first created, and reuse it for every other file of that change. Never change it when a file is updated. `<slug>` is a short kebab-case name for the change.
+
+- Intent record: `docs/intent/<ts>-<slug>-intent.md`
+- Overrides: `docs/overrides/<ts>-<slug>-overrides.md`
+- Brief: `docs/brief/<ts>-<slug>-brief.md`
+- Verification report: `docs/verification/<ts>-<slug>-verification.md`
+
 ## Step 0: Locate the repo, answer first, and size the process
 
 1. **Detect the repo yourself** when the session can read files: the working directory, `git status`, README, `AGENTS.md`, `CLAUDE.md` and the folder tree. Ask which repository the work is in, or ask for its structure or a connector, only when you can't read it, for example in a chat without repo access. If the folder isn't a git repository yet, say so and suggest `git init` before the intent record is committed.
-2. Check for an existing intent file at `docs/intent/<slug>.md`, where `<slug>` is a short kebab-case name for the change.
+2. Check for an existing intent file matching `docs/intent/*-<slug>-intent.md`. If one exists, reuse its `<ts>` and also read the matching overrides file.
 3. **Fast path:** If an intent file or a written story with acceptance criteria for the current change already exists, read it. Then ask only about the gaps, and confirm the rest with the user before relying on it.
 4. **Staleness check:** If an intent file exists and the repo has changed substantially since its `Reviewed:` date (new dependencies, changed infrastructure, a different owner, or a long gap), mark the affected assumptions `Open` again and restate them before reusing the file.
 5. **Answer the question first:** If the request is a question (for example "can I do X?"), give a short answer with sources before the interview, then carry on with the brief.
@@ -84,7 +93,7 @@ Do not move on until every assumption is `Finalised`, unless the operator keeps 
 
 ## Step 3: Write the intent record
 
-Create `docs/intent/<slug>.md` for human reviewers in the repo with this structure:
+Create `docs/intent/<ts>-<slug>-intent.md` for human reviewers in the repo with this structure:
 
 ```markdown
 # Intent: <title>
@@ -96,6 +105,7 @@ Date: <YYYY-MM-DD>
 Reviewed: <YYYY-MM-DD>
 Accepted by: <name, set only at Accepted>
 Accepted on: <YYYY-MM-DD, set only at Accepted>
+Overrides: docs/overrides/<ts>-<slug>-overrides.md
 
 ## Start here
 - Read the assumptions register before any code.
@@ -146,13 +156,21 @@ Accepted on: <YYYY-MM-DD, set only at Accepted>
 | Component | Threat category (S/T/R/I/D/E) | Threat | Mitigation | Status (Open / Mitigated / Accepted) |
 |-----------|-------------------------------|--------|------------|--------|
 
-## Overrides
-- <YYYY-MM-DD> · What changed (default, AC or assumption) · Why · Evidence or source · Approved by:
-
 ## Open questions
 ```
 
 Quick mode omits the security overlay and the threat model, except for the `Private identifiers (kept out of git)` line, and states `Mode: Quick (not threat-modelled)`.
+
+At the same time, create the overrides file `docs/overrides/<ts>-<slug>-overrides.md`, with an empty table if there are no overrides yet. Every override of a default, acceptance criterion or assumption, every kept-open assumption with an approved default, and every approved deviation is recorded here, not in the intent record:
+
+```markdown
+# Overrides: <title>
+
+Intent: docs/intent/<ts>-<slug>-intent.md
+
+| Date (YYYY-MM-DD) | What changed (default, AC or assumption) | Why | Evidence or source | Approved by |
+|-------------------|------------------------------------------|-----|--------------------|-------------|
+```
 
 Intent status lifecycle:
 
@@ -162,26 +180,27 @@ Intent status lifecycle:
 - `Verified`: when every acceptance criterion has passed and the verification report is written (Step 4, item 8).
 - `Accepted`: only when a named person has reviewed the verification report and signs off. Record their name in `Accepted by:` and the date in `Accepted on:`. The agent never sets this status.
 
-Update the `Status` line at each change, and update `Reviewed:` whenever the record is checked against the repo. The intent record is committed, so never write an identifier the user marked as private into it. Use placeholders instead (for example `123456789012` or `user@example.com`) and say where the real values live: git-ignored files such as `*.tfvars`, `.env` or a backend config.
+Update the `Status` line at each change, and update `Reviewed:` whenever the record is checked against the repo. The intent record and the overrides file are committed, so never write an identifier the user marked as private into them. Use placeholders instead (for example `123456789012` or `user@example.com`) and say where the real values live: git-ignored files such as `*.tfvars`, `.env` or a backend config.
 
-Then tell the user to review the file and commit it, for example `git add docs/intent/<slug>.md && git commit -m "Add intent record for <slug>"`.
+Then tell the user to review both files and commit them, for example `git add docs/intent/<ts>-<slug>-intent.md docs/overrides/<ts>-<slug>-overrides.md && git commit -m "Add intent record for <slug>"`.
 
 ## Step 4: Generate the brief
 
-Generate the brief as actionable instructions from the intent record for coding agent use and save it under `docs/brief/<slug>.md`. It should cover this structure:
+Generate the brief as actionable instructions from the intent record for coding agent use and save it under `docs/brief/<ts>-<slug>-brief.md`. It should cover this structure:
 
-1. **Context:** Tells the agent to read the assumptions register and start-here section before any code. Then the repo, the stack, and the relevant files to read first.
+1. **Context:** Tells the agent to read the assumptions register, the start-here section and the overrides file before any code. Then the repo, the stack, and the relevant files to read first.
 2. **Task:** One clear statement of the change.
 3. **Constraints:** Constraints from the intent record, including the security overlay and cost guardrails.
 4. **Security requirements:** Each mitigation from the STRIDE table, written as an instruction. Also include the reversibility requirements: how to roll back or tear down, and a guard (for example a confirmation, a dry-run default or `prevent_destroy`) on every irreversible action.
-5. **Approach:** Ordered steps, with checkpoints where the agent should stop and report. Include this deviation rule: if any step finds a fact that contradicts an acceptance criterion, assumption or constraint, stop. Report the deviation, the evidence with its source, and the proposed change. Wait for approval, then record it under Overrides in the intent record and update the affected acceptance criterion before continuing. Every deviation is also listed in the verification report. If the agent finds an `Open` assumption that it considers minor, that is also a deviation: stop, ask the operator to decide, and propose a default decision.
+5. **Approach:** Ordered steps, with checkpoints where the agent should stop and report. Include this deviation rule: if any step finds a fact that contradicts an acceptance criterion, assumption or constraint, stop. Report the deviation, the evidence with its source, and the proposed change. Wait for approval, then record it in the overrides file and update the affected acceptance criterion before continuing. Every deviation is also listed in the verification report. If the agent finds an `Open` assumption that it considers minor, that is also a deviation: stop, ask the operator to decide, and propose a default decision.
 6. **Verification:** Map each acceptance criterion to a test or check, and state exactly how to run it.
 7. **Do not change or run:** Explicit out-of-scope items, any protected files, the resources outside the repo that must not be affected, and every command or action outside the execution boundary.
-8. **Verification report:** When the steps are done, the agent writes a verification report to `docs/verification/<slug>.md` with this structure:
+8. **Verification report:** When the steps are done, the agent writes a verification report to `docs/verification/<ts>-<slug>.md` with this structure:
    ```markdown
    # Verification: <title>
 
-   Intent: docs/intent/<slug>.md
+   Intent: docs/intent/<ts>-<slug>-intent.md
+   Overrides: docs/overrides/<ts>-<slug>-overrides.md
    Date: <YYYY-MM-DD>
 
    ## Acceptance criteria
@@ -212,14 +231,15 @@ Run these checks on the brief before either delivery option:
 - No open assumption is written as if it were finalised.
 - No two assumptions contradict each other. Any contradiction, whatever the status, is set back to `Open` and restated in full.
 - Every fact that changes over time (versions, API schemas, prices, quotas) is cited with a source, or the brief tells the agent to look it up first.
-- The brief names the intent file and its register as the first things to read.
+- The brief names the intent file, its register and the overrides file as the first things to read.
+- Every file for the change uses the same `<ts>-<slug>` prefix (see File naming).
 - The brief contains the deviation rule.
 - The brief names specific files or directories, not "the codebase".
 - The brief says what not to change, and what not to run, matching the execution boundary.
 - The brief asks the agent to write the verification report in the format given in item 8.
-- The intent record and the brief contain no identifier the user marked as private. The brief tells the agent to keep real values in git-ignored files only.
+- The intent record, the overrides file and the brief contain no identifier the user marked as private. The brief tells the agent to keep real values in git-ignored files only.
 - Every assumption the user is asked about appears in full in the same message as the question.
-- Record any kept-open assumption, its default and the operator's approval under Overrides, and in its Notes.
+- Every override is recorded in the overrides file. A kept-open assumption, its default and the operator's approval are also recorded in that assumption's Notes.
 
 ## Step 6: Deliver the brief
 
