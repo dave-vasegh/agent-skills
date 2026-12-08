@@ -1,6 +1,6 @@
 ---
 name: simple-website
-description: Build and maintain consistent, production-quality simple websites using semantic HTML5, modern vanilla CSS, and progressive-enhancement JavaScript. Use for any HTML/CSS/JS website, portfolio, documentation, article, landing page, or multi-page static site — and whenever scaffolding, styling, or extending plain web pages where consistency, accessibility, responsive design, dark mode, browser reading experiences, or maintainable structure matter. Apply this even when the user doesn't say "vanilla" or name this skill, as long as the work is framework-free web. Do NOT use for React/Vue/Svelte or other framework projects.
+description: Build or extend framework-free websites in plain HTML, CSS and JavaScript (landing pages, portfolios, articles, documentation and small multi-page static sites), from a quick inline prototype to a full site based on the bundled template. Covers semantic HTML, CSS design tokens, dark mode, accessibility, responsive layout, print and reader-mode support. Not for React, Vue, Svelte, Next.js or other framework projects.
 ---
 
 # Simple Website Engineering Standard
