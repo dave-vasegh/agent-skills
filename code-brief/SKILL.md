@@ -28,42 +28,9 @@ Every file for one change shares the same prefix `<ts>`: a simple timestamp in d
 - Brief: `docs/brief/<ts>-<slug>-brief.md`
 - Verification report: `docs/verification/<ts>-<slug>-verification.md`
 
-## Step 0: Locate the repo, answer first, and size the process
+## Assumption rules
 
-1. **Detect the repo yourself** when the session can read files: the working directory, `git status`, README, `AGENTS.md`, `CLAUDE.md` and the folder tree. Ask which repository the work is in, or ask for its structure or a connector, only when you can't read it, for example in a chat without repo access. If the folder isn't a git repository yet, say so and suggest `git init` before the intent record is committed.
-2. Check for an existing intent file matching `docs/intent/*-<slug>-intent.md`. If one exists, reuse its `<ts>` and also read the matching overrides file.
-3. **Fast path:** If an intent file or a written story with acceptance criteria for the current change already exists, read it. Then ask only about the gaps, and confirm the rest with the user before relying on it.
-4. **Staleness check:** If an intent file exists and the repo has changed substantially since its `Reviewed:` date (new dependencies, changed infrastructure, a different owner, or a long gap), mark the affected assumptions `Open` again and restate them before reusing the file.
-5. **Answer the question first:** If the request is a question (for example "can I do X?"), give a short answer with sources before the interview, then carry on with the brief.
-6. **Size the process:** Propose a mode and let the user confirm it. Quick mode applies only if **all** of these are true:
-   - no new infrastructure is added;
-   - there is no security or data impact;
-   - there is no cost impact;
-   - the change can be reverted in one step.
-
-   Anything else is **Full** mode. A change that touches the STRIDE threat model, or has any security or data impact, is always Full, even if it is small.
-   - **Quick mode:** Interview only scope, acceptance criteria, the execution boundary, rollback (question 8 in Step 2), verification, and which identifiers must never be committed. Write the intent record without the security overlay and the STRIDE table, and state `Mode: Quick (not threat-modelled)` in it. Quick mode keeps only the `Private identifiers (kept out of git)` line from the security overlay, so the git-safety rule still applies.
-   - **Full mode:** Follow every step below.
-
-## Step 1: Tool discovery
-
-Before writing the intent or the brief, check the available tools inside the session. Show the user which of them are usable, and which can be installed or configured, that helps with the change. For example, a linter, security scanner, or an MCP server.
-
-Separate what is usable now from what the user must install or configure in their coding agent. Do not assume a tool exists in the coding agent because it appears in chat.
-
-## Step 2: Interview
-
-Ask questions in small groups, not all at once. Cover these areas:
-
-1. **Intent:** Who is the change for? What outcome do they need? Why now?
-2. **Scope:** What is in scope and what is explicitly out of scope? What else lives in the target environment (account, cluster, database, shared service) that must not be affected?
-3. **Acceptance criteria:** How will someone know it works? What is the definition of done?
-4. **Priority and constraints:** Deadlines, budget, approved technology, compatibility.
-5. **Scale and cost:** Roughly how much will this handle (data volume, users, requests or runs)? Is there a budget or cost ceiling? Are there cost guardrails? If there is none, record "none" and move on.
-6. **Data and security:** What data is touched and how sensitive is it? Where do secrets live? Who authenticates, and how? Is anything internet-facing? Is the repo public, or might it become public? Which identifiers (account IDs, emails, domains, internal hostnames) must never be committed?
-7. **Execution boundary:** What may the agent run? For example read-only checks, local tests, plan or dry-run, deploy, destroy, or cloud API calls. Who runs the rest, and where?
-8. **Reversibility:** How is this rolled back or torn down? What is irreversible, such as data deletion, account closure or burned email addresses? What has to survive a teardown?
-9. **Verification:** What tests, checks or manual steps prove it works?
+These rules apply wherever assumptions are raised: in the interview (Step 2), when an existing intent file is reused (Step 0), and when a deviation is found (Step 5).
 
 For every assumption you have made, state it in a sequential numbered list, each starting with its ID and status `Open`:
 
@@ -89,7 +56,58 @@ Rules for presenting assumptions:
 - Bundle closely related defaults that belong to the same decision (for example log retention, log format and log encryption) into one question. If the bundle can not be accepted, restate every default in the bundle in full, and let the user accept or change individual items. Never bundle unrelated defaults, or a critical assumption with defaults.
 - Use a question tool such as `AskUserQuestion` when possible, the user may see only the dialog. Put the full assumption text inside each question (one question per critical assumption or per bundle of related defaults, with Confirm / Change / Reject options). Never ask something like "approve A1–A7?" when the text is shown somewhere else.
 
-Do not move on until every assumption is `Finalised`, unless the operator keeps an assumption `Open` with an approved default (see the deviation rule in Step 5).
+## Step 0: Locate the repo, answer first, and size the process
+
+1. **Detect the repo yourself** when the session can read files: the working directory, `git status`, README, `AGENTS.md`, `CLAUDE.md` and the folder tree. Ask which repository the work is in, or ask for its structure or a connector, only when you can't read it, for example in a chat without repo access. If the folder isn't a git repository yet, say so and suggest `git init` before the intent record is committed.
+2. Check for an existing intent file matching `docs/intent/*-<slug>-intent.md`. If one exists, reuse its `<ts>` and also read the matching overrides file.
+3. **Fast path:** If an intent file or a written story with acceptance criteria for the current change already exists, read it. Then ask only about the gaps, and confirm the rest with the user before relying on it.
+4. **Staleness check:** If an intent file exists and the repo has changed substantially since its `Reviewed:` date (new dependencies, changed infrastructure, a different owner, or a long gap), mark the affected assumptions `Open` again and restate them before reusing the file.
+5. **Answer the question first:** If the request is a question (for example "can I do X?"), give a short answer with sources before the interview, then carry on with the brief.
+6. **Size the process:** Propose a mode and let the user confirm it. Quick mode applies only if **all** of these are true:
+   - no new infrastructure is added;
+   - there is no security or data impact;
+   - there is no cost impact;
+   - the change can be reverted in one step.
+
+   Anything else is **Full** mode. A change that touches the STRIDE threat model, or has any security or data impact, is always Full, even if it is small.
+   - **Quick mode:** Interview only scope and acceptance criteria (Step 2.1), which identifiers must never be committed (Step 2.2), and the execution boundary, rollback and verification (Step 2.3). Write the intent record without the security overlay and the STRIDE table, and state `Mode: Quick (not threat-modelled)` in it. Quick mode keeps only the `Private identifiers (kept out of git)` line from the security overlay, so the git-safety rule still applies.
+   - **Full mode:** Follow every step below.
+
+## Step 1: Tool discovery
+
+Before writing the intent or the brief, check the available tools inside the session. Show the user which of them are usable, and which can be installed or configured, that helps with the change. For example, a linter, security scanner, or an MCP server.
+
+Separate what is usable now from what the user must install or configure in their coding agent. Do not assume a tool exists in the coding agent because it appears in chat.
+
+## Step 2: Interview
+
+Ask questions in small groups, not all at once. The interview runs in three rounds, ordered by how much each area influences later decisions. Raise and present assumptions in every round as described in Assumption rules.
+
+Each round ends with a gate: do not start the next round until every assumption raised so far is `Finalised`, unless the operator keeps an assumption `Open` with an approved default (see the deviation rule in Step 5). If an answer in a later round contradicts an assumption from an earlier round, apply the contradiction rule in Assumption rules before continuing.
+
+### Step 2.1: Foundations
+
+These answers shape every later round, so most assumptions here are critical.
+
+- **Intent:** Who is the change for? What outcome do they need? Why now?
+- **Scope:** What is in scope and what is explicitly out of scope? What else lives in the target environment (account, cluster, database, shared service) that must not be affected?
+- **Acceptance criteria:** How will someone know it works? What is the definition of done?
+- **Priority and constraints:** Deadlines, budget, approved technology, compatibility.
+
+### Step 2.2: Risk and cost
+
+These answers decide the security overlay, the STRIDE threat model and the cost guardrails.
+
+- **Data and security:** What data is touched and how sensitive is it? Where do secrets live? Who authenticates, and how? Is anything internet-facing? Is the repo public, or might it become public? Which identifiers (account IDs, emails, domains, internal hostnames) must never be committed?
+- **Scale and cost:** Roughly how much will this handle (data volume, users, requests or runs)? Is there a budget or cost ceiling? Are there cost guardrails? If there is none, record "none" and move on.
+
+### Step 2.3: Operations
+
+These answers follow from the earlier rounds and are often closely related defaults that can be bundled.
+
+- **Execution boundary:** What may the agent run? For example read-only checks, local tests, plan or dry-run, deploy, destroy, or cloud API calls. Who runs the rest, and where?
+- **Reversibility:** How is this rolled back or torn down? What is irreversible, such as data deletion, account closure or burned email addresses? What has to survive a teardown?
+- **Verification:** What tests, checks or manual steps prove it works?
 
 ## Step 3: Write the intent record
 
