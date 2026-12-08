@@ -219,6 +219,11 @@ Generate the brief as actionable instructions from the intent record for coding 
    ```
 
    The agent does not commit this file. The owner reviews it and commits it.
+9. **Working rules:** Include these rules as written, because the brief may be run by a coding agent with different defaults:
+   - Every changed line traces to an acceptance criterion. Don't refactor or reformat neighbouring code. Report problems you notice instead.
+   - Add no new third-party dependency unless the intent record approves it. Before using a library API, check the installed version in the manifest or lockfile.
+   - When debugging, state the cause before changing code. If a fix fails twice, revert the speculative edits and recheck assumptions against the real state before trying again.
+   - For a bug, show the reproducing test failing before the fix and passing after. Never weaken, skip or delete a test to get a pass. Don't mock the code under test. Run the existing tests related to the changed code, not only new ones.
 
 Checkpoints: the size of each change and the stop condition are set by the operator immediately before execution (Step 5, item 3), and the brief then states the chosen values. Until then, checkpoints follow the approach steps in item 5.
 
@@ -237,6 +242,7 @@ Run these checks on the brief before either delivery option:
 - The brief names specific files or directories, not "the codebase".
 - The brief says what not to change, and what not to run, matching the execution boundary.
 - The brief asks the agent to write the verification report in the format given in item 8.
+- The brief includes the working rules from item 9.
 - The intent record, the overrides file and the brief contain no identifier the user marked as private. The brief tells the agent to keep real values in git-ignored files only.
 - Every assumption the user is asked about appears in full in the same message as the question.
 - Every override is recorded in the overrides file. A kept-open assumption, its default and the operator's approval are also recorded in that assumption's Notes.

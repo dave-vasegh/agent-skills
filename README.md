@@ -35,7 +35,7 @@ More details in this [LinkedIn article](https://www.linkedin.com/pulse/unspoken-
 
 **Directory:** `coding-scripting-guidelines/`
 
-Behavioral guidelines to reduce common LLM coding and scripting mistakes. Covers principles for clean, maintainable implementations.
+Light working rules for everyday coding and scripting changes that don't need a full brief: staying in scope, dependencies and versions, evidence-based debugging, meaningful tests and safe scripts. For larger or riskier changes, use `code-brief`.
 
 ### Simple Website
 
