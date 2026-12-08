@@ -195,7 +195,7 @@ Generate the brief as actionable instructions from the intent record for coding 
 5. **Approach:** Ordered steps, with checkpoints where the agent should stop and report. Include this deviation rule: if any step finds a fact that contradicts an acceptance criterion, assumption or constraint, stop. Report the deviation, the evidence with its source, and the proposed change. Wait for approval, then record it in the overrides file and update the affected acceptance criterion before continuing. Every deviation is also listed in the verification report. If the agent finds an `Open` assumption that it considers minor, that is also a deviation: stop, ask the operator to decide, and propose a default decision.
 6. **Verification:** Map each acceptance criterion to a test or check, and state exactly how to run it.
 7. **Do not change or run:** Explicit out-of-scope items, any protected files, the resources outside the repo that must not be affected, and every command or action outside the execution boundary.
-8. **Verification report:** When the steps are done, the agent writes a verification report to `docs/verification/<ts>-<slug>.md` with this structure:
+8. **Verification report:** When the steps are done, the agent writes a verification report to `docs/verification/<ts>-<slug>-verification.md` with this structure:
    ```markdown
    # Verification: <title>
 
