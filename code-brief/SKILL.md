@@ -89,7 +89,7 @@ Rules for presenting assumptions:
 - Bundle closely related defaults that belong to the same decision (for example log retention, log format and log encryption) into one question. If the bundle can not be accepted, restate every default in the bundle in full, and let the user accept or change individual items. Never bundle unrelated defaults, or a critical assumption with defaults.
 - Use a question tool such as `AskUserQuestion` when possible, the user may see only the dialog. Put the full assumption text inside each question (one question per critical assumption or per bundle of related defaults, with Confirm / Change / Reject options). Never ask something like "approve A1–A7?" when the text is shown somewhere else.
 
-Do not move on until every assumption is `Finalised`, unless the operator keeps an assumption `Open` with an approved default (Step 5, item 5).
+Do not move on until every assumption is `Finalised`, unless the operator keeps an assumption `Open` with an approved default (see the deviation rule in Step 5).
 
 ## Step 3: Write the intent record
 
@@ -175,27 +175,41 @@ Intent: docs/intent/<ts>-<slug>-intent.md
 Intent status lifecycle:
 
 - `Draft`: when the record is first written.
-- `Agreed`: when every assumption is `Finalised`, or the operator has kept one `Open` with an approved default (Step 5, item 5).
+- `Agreed`: when every assumption is `Finalised`, or the operator has kept one `Open` with an approved default (see the deviation rule in Step 5).
 - `Implemented`: when the approach steps are finished.
-- `Verified`: when every acceptance criterion has passed and the verification report is written (Step 4, item 8).
+- `Verified`: when every acceptance criterion has passed and the verification report is written (Step 6).
 - `Accepted`: only when a named person has reviewed the verification report and signs off. Record their name in `Accepted by:` and the date in `Accepted on:`. The agent never sets this status.
 
 Update the `Status` line at each change, and update `Reviewed:` whenever the record is checked against the repo. The intent record and the overrides file are committed, so never write an identifier the user marked as private into them. Use placeholders instead (for example `123456789012` or `user@example.com`) and say where the real values live: git-ignored files such as `*.tfvars`, `.env` or a backend config.
 
 Then tell the user to review both files and commit them, for example `git add docs/intent/<ts>-<slug>-intent.md docs/overrides/<ts>-<slug>-overrides.md && git commit -m "Add intent record for <slug>"`.
 
-## Step 4: Generate the brief
+## Step 4: Draft the brief: scope and boundaries
 
-Generate the brief as actionable instructions from the intent record for coding agent use and save it under `docs/brief/<ts>-<slug>-brief.md`. It should cover this structure:
+The brief turns the intent record into actionable instructions for a coding agent. Steps 4 to 6 draft its sections, Step 7 checks the complete draft and saves it once.
+
+Draft these sections:
 
 1. **Context:** Tells the agent to read the assumptions register, the start-here section and the overrides file before any code. Then the repo, the stack, and the relevant files to read first.
 2. **Task:** One clear statement of the change.
 3. **Constraints:** Constraints from the intent record, including the security overlay and cost guardrails.
 4. **Security requirements:** Each mitigation from the STRIDE table, written as an instruction. Also include the reversibility requirements: how to roll back or tear down, and a guard (for example a confirmation, a dry-run default or `prevent_destroy`) on every irreversible action.
-5. **Approach:** Ordered steps, with checkpoints where the agent should stop and report. Include this deviation rule: if any step finds a fact that contradicts an acceptance criterion, assumption or constraint, stop. Report the deviation, the evidence with its source, and the proposed change. Wait for approval, then record it in the overrides file and update the affected acceptance criterion before continuing. Every deviation is also listed in the verification report. If the agent finds an `Open` assumption that it considers minor, that is also a deviation: stop, ask the operator to decide, and propose a default decision.
-6. **Verification:** Map each acceptance criterion to a test or check, and state exactly how to run it.
-7. **Do not change or run:** Explicit out-of-scope items, any protected files, the resources outside the repo that must not be affected, and every command or action outside the execution boundary.
-8. **Verification report:** When the steps are done, the agent writes a verification report to `docs/verification/<ts>-<slug>-verification.md` with this structure:
+5. **Do not change or run:** Explicit out-of-scope items, any protected files, the resources outside the repo that must not be affected, and every command or action outside the execution boundary.
+
+## Step 5: Draft the brief: approach and working rules
+
+1. **Approach:** Ordered steps, with checkpoints where the agent should stop and report. The operator sets the checkpoint size and the stop condition immediately before execution (Step 8, item 2), and the brief then states the chosen values. Until then, checkpoints follow these approach steps.
+2. **Deviation rule:** Include it as written: if any step finds a fact that contradicts an acceptance criterion, assumption or constraint, stop. Report the deviation, the evidence with its source, and the proposed change. Wait for approval, then record it in the overrides file and update the affected acceptance criterion before continuing. Every deviation is also listed in the verification report. If the agent finds an `Open` assumption that it considers minor, that is also a deviation: stop, ask the operator to decide, and propose a default decision.
+3. **Working rules:** Include these rules as written, because the brief may be run by a coding agent with different defaults:
+   - Every changed line traces to an acceptance criterion. Don't refactor or reformat neighbouring code. Report problems you notice instead.
+   - Add no new third-party dependency unless the intent record approves it. Before using a library API, check the installed version in the manifest or lockfile.
+   - When debugging, state the cause before changing code. If a fix fails twice, revert the speculative edits and recheck assumptions against the real state before trying again.
+   - For a bug, show the reproducing test failing before the fix and passing after. Never weaken, skip or delete a test to get a pass. Don't mock the code under test. Run the existing tests related to the changed code, not only new ones.
+
+## Step 6: Draft the brief: verification and report
+
+1. **Verification:** Map each acceptance criterion to a test or check, and state exactly how to run it.
+2. **Verification report:** When the steps are done, the agent writes a verification report to `docs/verification/<ts>-<slug>-verification.md` with this structure:
    ```markdown
    # Verification: <title>
 
@@ -219,17 +233,14 @@ Generate the brief as actionable instructions from the intent record for coding 
    ```
 
    The agent does not commit this file. The owner reviews it and commits it.
-9. **Working rules:** Include these rules as written, because the brief may be run by a coding agent with different defaults:
-   - Every changed line traces to an acceptance criterion. Don't refactor or reformat neighbouring code. Report problems you notice instead.
-   - Add no new third-party dependency unless the intent record approves it. Before using a library API, check the installed version in the manifest or lockfile.
-   - When debugging, state the cause before changing code. If a fix fails twice, revert the speculative edits and recheck assumptions against the real state before trying again.
-   - For a bug, show the reproducing test failing before the fix and passing after. Never weaken, skip or delete a test to get a pass. Don't mock the code under test. Run the existing tests related to the changed code, not only new ones.
 
-Checkpoints: the size of each change and the stop condition are set by the operator immediately before execution (Step 5, item 3), and the brief then states the chosen values. Until then, checkpoints follow the approach steps in item 5.
+## Step 7: Check and save the brief
 
-## Step 5: Checks before delivery
+1. Put the drafted sections together in this order: Context, Task, Constraints, Security requirements, Do not change or run, Approach, Deviation rule, Working rules, Verification, Verification report.
+2. Run the checks below on the complete draft, and fix anything that fails.
+3. Save the brief to `docs/brief/<ts>-<slug>-brief.md`.
 
-Run these checks on the brief before either delivery option:
+Checks:
 
 - Every acceptance criterion maps to a verification step.
 - In Full mode, every STRIDE row with a threat is `Mitigated` with a written mitigation, `Accepted` by the operator, or `Open` and listed under Open questions.
@@ -241,19 +252,19 @@ Run these checks on the brief before either delivery option:
 - The brief contains the deviation rule.
 - The brief names specific files or directories, not "the codebase".
 - The brief says what not to change, and what not to run, matching the execution boundary.
-- The brief asks the agent to write the verification report in the format given in item 8.
-- The brief includes the working rules from item 9.
+- The brief asks the agent to write the verification report in the format given in Step 6.
+- The brief includes the working rules from Step 5.
 - The intent record, the overrides file and the brief contain no identifier the user marked as private. The brief tells the agent to keep real values in git-ignored files only.
 - Every assumption the user is asked about appears in full in the same message as the question.
 - Every override is recorded in the overrides file. A kept-open assumption, its default and the operator's approval are also recorded in that assumption's Notes.
 
-## Step 6: Deliver the brief
+## Step 8: Deliver the brief
 
 1. Ask the user to choose one option:
    - **Run now:** carry out the brief in this session.
    - **Copy:** return the brief as a single code block to paste or edit into any coding agent.
 2. For Run now, ask the operator to set the checkpoints right before execution, and write the answers into the brief:
-   - **Checkpoint size:** how much work runs between checkpoints. Default: the approach steps in Step 4, item 5.
+   - **Checkpoint size:** how much work runs between checkpoints. Default: the approach steps in Step 5.
    - **Stop condition:**
      - **Stop at every checkpoint** (default).
      - **Stop only on deviations or failures:** report at each checkpoint and carry on unless the deviation rule applies or a check fails.
@@ -263,7 +274,7 @@ Run these checks on the brief before either delivery option:
 
 - Show the full brief first, so the user can see exactly what will run.
 - Set the intent record's status to `Agreed`.
-- Then follow the brief as your instructions. Apply the deviation rule whenever a fact contradicts the intent record. Stop and report at each checkpoint according to the chosen checkpoint mode, respect "Do not change or run", run every verification step, and write the verification report as described in Step 4, item 8.
+- Then follow the brief as your instructions. Apply the deviation rule whenever a fact contradicts the intent record. Stop and report at each checkpoint according to the chosen checkpoint mode, respect "Do not change or run", run every verification step, and write the verification report as described in Step 6.
 - When the steps are done, set the status to `Implemented`, and to `Verified` once every acceptance criterion has passed and is ticked and the verification report is written. Do not set `Accepted`. Tell the user the report is ready for their review and sign-off.
 
 **Copy:**
