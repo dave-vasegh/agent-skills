@@ -16,7 +16,7 @@ Turns a rough request into outputs committed to the repo: an intent record and i
 - Ambiguity is resolved by asking, not by choosing a default silently.
 - The user can override any default. Record each override and its reason in the overrides file. Keep the intent file clean of overrides, so the user can focus on the final decisions.
 - Humans review decisions, evidence and verification results. The brief keeps the human's review on what matters, rather than asking them to read every line of generated code.
-- Keep the process light, and size it to the change (see Step 0). There is no review gate at this stage.
+- Keep the process light, and size it to the change (see Step 0). The operator is considered to have full authority to execute the intent. The only review gate is the operator's approval.
 - Do not start implementation until the user chooses Run now.
 
 ## File naming
@@ -66,7 +66,7 @@ Rules for presenting assumptions:
 5. **Answer the question first:** If the request is a question (for example "can I do X?"), give a short answer with sources before the interview, then carry on with the brief.
 6. **Size the process:** Propose a mode and let the user confirm it. Quick mode applies only if **all** of these are true:
    - no new infrastructure is added;
-   - there is no security or data impact;
+   - there is no security or data impact: the change does not touch authentication, authorisation, personal or sensitive data, external interfaces, infrastructure or secrets;
    - there is no cost impact;
    - the change can be reverted in one step.
 
