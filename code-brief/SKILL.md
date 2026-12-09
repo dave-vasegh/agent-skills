@@ -12,7 +12,7 @@ Turns a rough request into outputs committed to the repo: an intent record and i
 - Never invent facts. Verify with the available tools first, and ask only for what can't be checked.
 - Facts that change over time (versions, API schemas, prices, quotas, service limits) must be looked up and cited before an assumption that depends on them is finalised. Don't rely on memory for them.
 - Surface every assumption explicitly and let the user confirm, change or reject it.
-- Never refer to an assumption by ID alone. Whenever you ask the user to confirm, change or reject assumptions, restate each one in that same message. Assumptions that have not been confirmed by the user (in your thinking, in tool calls, in files or in earlier turns) do not count as shown.
+- Never refer to an assumption by ID alone. Whenever you ask the user to confirm, change or reject assumptions, restate each one in that same message. An assumption that appears only in your thinking, a tool call, a file or an earlier turn does not count as shown.
 - Ambiguity is resolved by asking, not by choosing a default silently.
 - The user can override any default. Record each override and its reason in the overrides file. Keep the intent file clean of overrides, so the user can focus on the final decisions.
 - Humans review decisions, evidence and verification results. The brief keeps the human's review on what matters, rather than asking them to read every line of generated code.
@@ -30,7 +30,7 @@ Every file for one change shares the same prefix `<ts>`: a simple timestamp in d
 
 ## Assumption rules
 
-These rules apply wherever assumptions are raised: in the interview (Step 2), when an existing intent file is reused (Step 0), and when a deviation is found (Step 5).
+These rules apply wherever assumptions are raised: when an existing intent file is reused (Step 0), in the interview (Step 2), and when a deviation is found while the brief is carried out (the deviation rule in Step 5).
 
 For every assumption you have made, state it in a sequential numbered list, each starting with its ID and status `Open`:
 
@@ -47,6 +47,7 @@ Assumption lifecycle:
 - If the user asks a question about an assumption, or asks for alternatives, it stays `Open`. Answer the question, then restate the assumption and its options in full.
 - An assumption that depends on a fact that changes over time stays `Open` until the fact is looked up. Cite the source when you restate it.
 - If two assumptions contradict each other, whatever their status, set both back to `Open`. Restate both in full in the same message and explain the conflict.
+- **Kept-open assumptions:** the operator may keep an assumption `Open` with an approved default instead of finalising it. Record the default and the operator's approval in that assumption's Notes and in the overrides file, and state the default in the brief. If a fact later contradicts the default, the deviation rule in Step 5 applies.
 
 Rules for presenting assumptions:
 
@@ -83,7 +84,7 @@ Separate what is usable now from what the user must install or configure in thei
 
 Ask questions in small groups, not all at once. The interview runs in three rounds, ordered by how much each area influences later decisions. Raise and present assumptions in every round as described in Assumption rules.
 
-Each round ends with a gate: do not start the next round until every assumption raised so far is `Finalised`, unless the operator keeps an assumption `Open` with an approved default (see the deviation rule in Step 5). If an answer in a later round contradicts an assumption from an earlier round, apply the contradiction rule in Assumption rules before continuing.
+Finish each round before starting the next: do not move on until every assumption raised so far is `Finalised`, unless the operator keeps an assumption `Open` with an approved default (see Kept-open assumptions in Assumption rules). If an answer in a later round contradicts an assumption from an earlier round, apply the contradiction rule in Assumption rules before continuing.
 
 ### Step 2.1: Foundations
 
@@ -92,7 +93,7 @@ These answers shape every later round, so most assumptions here are critical.
 - **Intent:** Who is the change for? What outcome do they need? Why now?
 - **Scope:** What is in scope and what is explicitly out of scope? What else lives in the target environment (account, cluster, database, shared service) that must not be affected?
 - **Acceptance criteria:** How will someone know it works? What is the definition of done?
-- **Priority and constraints:** Deadlines, budget, approved technology, compatibility.
+- **Priority and constraints:** Deadlines, approved technology, compatibility.
 
 ### Step 2.2: Risk and cost
 
@@ -193,7 +194,7 @@ Intent: docs/intent/<ts>-<slug>-intent.md
 Intent status lifecycle:
 
 - `Draft`: when the record is first written.
-- `Agreed`: when every assumption is `Finalised`, or the operator has kept one `Open` with an approved default (see the deviation rule in Step 5).
+- `Agreed`: when the brief is delivered (Step 8). Every assumption must be `Finalised` by then, or kept `Open` with an approved default (see Kept-open assumptions in Assumption rules).
 - `Implemented`: when the approach steps are finished.
 - `Verified`: when every acceptance criterion has passed and the verification report is written (Step 6).
 - `Accepted`: only when a named person has reviewed the verification report and signs off. Record their name in `Accepted by:` and the date in `Accepted on:`. The agent never sets this status.
@@ -213,6 +214,8 @@ Draft these sections:
 3. **Constraints:** Constraints from the intent record, including the security overlay and cost guardrails.
 4. **Security requirements:** Each mitigation from the STRIDE table, written as an instruction. Also include the reversibility requirements: how to roll back or tear down, and a guard (for example a confirmation, a dry-run default or `prevent_destroy`) on every irreversible action.
 5. **Do not change or run:** Explicit out-of-scope items, any protected files, the resources outside the repo that must not be affected, and every command or action outside the execution boundary.
+
+In Quick mode the intent record has no security overlay or STRIDE table. Constraints then come from the rest of the intent record, and Security requirements contain only the reversibility requirements, the guards on irreversible actions, and the rule to keep private identifiers in git-ignored files.
 
 ## Step 5: Draft the brief: approach and working rules
 
