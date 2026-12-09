@@ -40,7 +40,7 @@ For every assumption you have made, state it in a sequential numbered list, each
 
 **Evidence:** the source URL or document for any fact the assumption depends on, or `none` if it rests on the user's word alone.
 
-Assumption lifecycle:
+### Assumption lifecycle:
 
 - New assumptions are presented with the status `Open`.
 - When the user answers Confirm, Change or Reject, the assumption becomes `Finalised`. Record the resolution (Confirmed, Changed or Rejected) in the register, and for Changed, record the new value in Notes.
@@ -49,7 +49,7 @@ Assumption lifecycle:
 - If two assumptions contradict each other, whatever their status, set both back to `Open`. Restate both in full in the same message and explain the conflict.
 - **Kept-open assumptions:** the operator may keep an assumption `Open` with an approved default instead of finalising it. Record the default and the operator's approval in that assumption's Notes and in the overrides file, and state the default in the brief. If a fact later contradicts the default, the deviation rule in Step 5 applies.
 
-Rules for presenting assumptions:
+### Rules for presenting assumptions:
 
 - Write the list in the visible reply text of the same message that asks for approval. Do not put it only in your thinking, a tool call or the intent file, and do not rely on a list from an earlier turn.
 - Present small numbers of assumptions at a time, so each batch covers the relevant high priority topics.
@@ -261,7 +261,7 @@ In Quick mode the intent record has no security overlay or STRIDE table. Constra
 2. Run the checks below on the complete draft, and fix anything that fails.
 3. Save the brief to `docs/brief/<ts>-<slug>-brief.md`.
 
-Checks:
+### Checks:
 
 - Every acceptance criterion maps to a verification step.
 - In Full mode, every STRIDE row with a threat is `Mitigated` with a written mitigation, `Accepted` by the operator, or `Open` and listed under Open questions.
