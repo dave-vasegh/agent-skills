@@ -10,7 +10,7 @@ Turns a rough request into outputs committed to the repo: an intent record and i
 ## Principles
 
 - Never invent facts. Verify with the available tools first, and ask only for what can't be checked.
-- Facts that change over time (versions, API schemas, prices, quotas, service limits) must be looked up and cited before an assumption that depends on them is finalised. Don't rely on memory for them.
+- Facts that change over time (versions, API schemas, prices, quotas, service limits, regional availability, and which OS, platform or region each service supports) must be looked up and cited before an assumption that depends on them is finalised. Don't rely on memory for them.
 - Surface every assumption explicitly and let the user confirm, change or reject it.
 - Never refer to an assumption by ID alone. Whenever you ask the user to confirm, change or reject assumptions, restate each one in that same message. An assumption that appears only in your thinking, a tool call, a file or an earlier turn does not count as shown.
 - Ambiguity is resolved by asking, not by choosing a default silently.
@@ -43,10 +43,11 @@ For every assumption you have made, state it in a sequential numbered list, each
 ### Assumption lifecycle:
 
 - New assumptions are presented with the status `Open`.
-- When the user answers Confirm, Change or Reject, the assumption becomes `Finalised`. Record the resolution (Confirmed, Changed or Rejected) in the register, and for Changed, record the new value in Notes.
+- When the user answers Confirm, Change (proposing the most likely alternative) or Reject, the assumption becomes `Finalised`. Record the resolution (Confirmed, Changed or Rejected) in the register, and for Changed, record the new alternative.
 - If the user asks a question about an assumption, or asks for alternatives, it stays `Open`. Answer the question, then restate the assumption and its options in full.
-- An assumption that depends on a fact that changes over time stays `Open` until the fact is looked up. Cite the source when you restate it.
-- If two assumptions contradict each other, whatever their status, set both back to `Open`. Restate both in full in the same message and explain the conflict.
+- When an assumption chooses a platform, OS, product or region, it also stays Open until every service the design depends on has been checked for support of that choice. Cite each source.
+- If two assumptions contradict each other, whatever their status, set both back to Open. Restate both in full in the same message and explain the conflict.
+- **Ripple rule:** if one decision affects several assumptions, find the whole affected set first. Present it once, in one message: the triggering decision, then each affected assumption restated in full with its proposed revised value. The user can confirm the set as a whole or change items one by one. Don't reopen the set in several rounds.
 - **Kept-open assumptions:** the operator may keep an assumption `Open` with an approved default instead of finalising it. Record the default and the operator's approval in that assumption's Notes and in the overrides file, and state the default in the brief. If a fact later contradicts the default, the deviation rule in Step 5 applies.
 
 ### Rules for presenting assumptions:
@@ -55,7 +56,7 @@ For every assumption you have made, state it in a sequential numbered list, each
 - Present small numbers of assumptions at a time, so each batch covers the relevant high priority topics.
 - Present each critical assumption on its own: one that changes the architecture, security posture, cost or scope.
 - Bundle closely related defaults that belong to the same decision (for example log retention, log format and log encryption) into one question. If the bundle can not be accepted, restate every default in the bundle in full, and let the user accept or change individual items. Never bundle unrelated defaults, or a critical assumption with defaults.
-- Use a question tool such as `AskUserQuestion` when possible, the user may see only the dialog. Put the full assumption text inside each question (one question per critical assumption or per bundle of related defaults, with Confirm / Change / Reject options). Never ask something like "approve A1–A7?" when the text is shown somewhere else.
+- Use a question tool such as `AskUserQuestion` when possible, the user may see only the dialog. Put the full assumption text inside each question (one question per critical assumption or per bundle of related defaults, with Confirm / Change (proposing the most likely alternative) / Reject options). Never ask something like "approve A1–A7?" when the text is shown somewhere else.
 
 ## Step 0: Locate the repo, answer first, and size the process
 
@@ -64,7 +65,8 @@ For every assumption you have made, state it in a sequential numbered list, each
 3. **Fast path:** If an intent file or a written story with acceptance criteria for the current change already exists, read it. Then ask only about the gaps, and confirm the rest with the user before relying on it.
 4. **Staleness check:** If an intent file exists and the repo has changed substantially since its `Reviewed:` date (new dependencies, changed infrastructure, a different owner, or a long gap), mark the affected assumptions `Open` again and restate them before reusing the file.
 5. **Answer the question first:** If the request is a question (for example "can I do X?"), give a short answer with sources before the interview, then carry on with the brief.
-6. **Size the process:** Propose a mode and let the user confirm it. Quick mode applies only if **all** of these are true:
+6. **Sister projects:** If the change reuses a pattern from a related repo, read that repo's overrides and verification report. Raise its accepted limitations as assumptions now, rather than as deviations later.
+7. **Size the process:** Propose a mode and let the user confirm it. Quick mode applies only if **all** of these are true:
    - no new infrastructure is added;
    - there is no security or data impact: the change does not touch authentication, authorisation, personal or sensitive data, external interfaces, infrastructure or secrets;
    - there is no cost impact;
@@ -94,6 +96,7 @@ These answers shape every later round, so most assumptions here are critical.
 - **Scope:** What is in scope and what is explicitly out of scope? What else lives in the target environment (account, cluster, database, shared service) that must not be affected?
 - **Acceptance criteria:** How will someone know it works? What is the definition of done?
 - **Priority and constraints:** Deadlines, approved technology, compatibility.
+- **Compatibility:** For each platform, OS, product or region choice, list the services that depend on it (for example patching, scanning, management agents, licensing) and check that each supports it before finalising the choice.
 
 ### Step 2.2: Risk and cost
 
@@ -107,6 +110,7 @@ These answers decide the security overlay, the STRIDE threat model and the cost 
 These answers follow from the earlier rounds and are often closely related defaults that can be bundled.
 
 - **Execution boundary:** What may the agent run? For example read-only checks, local tests, plan or dry-run, deploy, destroy, or cloud API calls. Who runs the rest, and where?
+- **Git workflow:** Which branch holds the work, and who creates it: the agent or the owner? May the agent commit, and may it push or open a PR?
 - **Reversibility:** How is this rolled back or torn down? What is irreversible, such as data deletion, account closure or burned email addresses? What has to survive a teardown?
 - **Verification:** What tests, checks or manual steps prove it works?
 
@@ -263,11 +267,11 @@ In Quick mode the intent record has no security overlay or STRIDE table. Constra
 
 ### Checks:
 
-- Every acceptance criterion maps to a verification step.
+- Every acceptance criterion maps to a verification step, and each check can pass. Run it against the draft or the current state where possible. Check absolute wording ("every", "never", "does not appear") against known limitations in earlier overrides or sister repos, and write accepted exceptions into the criterion.
 - In Full mode, every STRIDE row with a threat is `Mitigated` with a written mitigation, `Accepted` by the operator, or `Open` and listed under Open questions.
 - No open assumption is written as if it were finalised.
 - No two assumptions contradict each other. Any contradiction, whatever the status, is set back to `Open` and restated in full.
-- Every fact that changes over time (versions, API schemas, prices, quotas) is cited with a source, or the brief tells the agent to look it up first.
+- Every fact that changes over time (versions, API schemas, prices, quotas, regional availability, supported platforms) is cited with a source, or the brief tells the agent to look it up first. Every platform choice has a cited support check for each dependent service.
 - The brief names the intent file, its register and the overrides file as the first things to read.
 - Every file for the change uses the same `<ts>-<slug>` prefix (see File naming).
 - The brief contains the deviation rule.
@@ -296,6 +300,7 @@ In Quick mode the intent record has no security overlay or STRIDE table. Constra
 - Show the full brief first, so the user can see exactly what will run.
 - Set the intent record's status to `Agreed`.
 - Then follow the brief as your instructions. Apply the deviation rule whenever a fact contradicts the intent record. Stop and report at each checkpoint according to the chosen checkpoint mode, respect "Do not change or run", run every verification step, and write the verification report as described in Step 6.
+- At each checkpoint, if the context has been summarised, re-read the brief and this skill file before continuing.
 - When the steps are done, set the status to `Implemented`, and to `Verified` once every acceptance criterion has passed and is ticked and the verification report is written. Do not set `Accepted`. Tell the user the report is ready for their review and sign-off.
 
 **Copy:**
