@@ -37,6 +37,8 @@ More details in this [LinkedIn article](https://www.linkedin.com/pulse/unspoken-
 
 Light working rules for everyday coding and scripting changes that don't need a full brief: staying in scope, dependencies and versions, evidence-based debugging, meaningful tests and safe scripts. For larger or riskier changes, use `code-brief`.
 
+More details in this [LinkedIn article](https://www.linkedin.com/pulse/simple-guideline-maybe-all-agent-needs-dave-vasegh-0l72c 'Simple guideline, maybe it is all the agent needs').
+
 ### Simple Website
 
 **Directory:** `simple-website/`
