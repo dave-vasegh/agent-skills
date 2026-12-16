@@ -98,7 +98,7 @@ For every risk or finding, record:
 **Score each risk** with likelihood and impact, each on a 1–5 scale. Multiply them to get the score. The example bands below are generic. Replace them with the organisation's scale, and record that scale once at the top of the register.
 
 | Score | Band | Expected handling |
-|-------|------|-------------------|
+|---|---|---|
 | 1–4 | Low | Monitor at sprint review |
 | 5–9 | Medium | Named owner and mitigation date |
 | 10–15 | High | Mitigation plan, shown in the manifest, and risk owner informed |
@@ -181,11 +181,11 @@ Save as `project-manifest.md` (or the name the organisation uses), and keep it u
 
 ## 4. Milestones and dates
 | Milestone | Horizon (Now / Next / Later) | Target date or range | Status | Notes |
-|-----------|------------------------------|----------------------|--------|-------|
+|---|---|---|---|---|
 
 ## 5. Team and roles
 | Role | Name | Responsibility |
-|------|------|----------------|
+|---|---|---|
 
 ## 6. Security posture
 - **Current state:** <critical and high findings open, and their age>
@@ -197,19 +197,19 @@ Save as `project-manifest.md` (or the name the organisation uses), and keep it u
 **Risk appetite:** <the sponsor's statement of what is and is not acceptable>
 
 | ID | Description | Score (L×I) | Owner | Response and trigger | Status |
-|----|-------------|-------------|-------|----------------------|--------|
+|---|---|---|---|---|---|
 
 ## 8. Dependencies
 | Dependency | Provider | Needed by | Status |
-|------------|----------|-----------|--------|
+|---|---|---|---|
 
 ## 9. Measures
 | Measure | Current | Target | Trend |
-|---------|---------|--------|-------|
+|---|---|---|---|
 
 ## 10. Decisions needed from senior management
 | Decision | Options | Recommendation | Needed by |
-|----------|---------|----------------|-----------|
+|---|---|---|---|
 
 ## 11. Budget and resources
 <Spend to date, forecast to completion, and any resource gap. Use "Not yet known" where a figure is unverified.>

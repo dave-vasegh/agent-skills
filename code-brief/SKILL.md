@@ -159,7 +159,7 @@ Overrides: docs/overrides/<ts>-<slug>-overrides.md
 ## Assumptions register
 
 | ID | Assumption | Evidence (source or none) | Status (Open / Finalised) | Resolution (Confirmed / Changed / Rejected) | Notes |
-|:--|:--|:--|:--|:--|:--|
+|---|---|---|---|---|---|
 
 ## Execution boundary
 
@@ -186,7 +186,7 @@ Overrides: docs/overrides/<ts>-<slug>-overrides.md
 ## Threat model (STRIDE)
 
 | Component | Threat category (S/T/R/I/D/E) | Threat | Mitigation | Status (Open / Mitigated / Accepted) |
-|:--|:--|:--|:--|:--|
+|---|---|---|---|---|
 
 ## Open questions
 ```
@@ -201,7 +201,7 @@ At the same time, create the overrides file `docs/overrides/<ts>-<slug>-override
 Intent: docs/intent/<ts>-<slug>-intent.md
 
 | Date (YYYY-MM-DD) | What changed (default, AC or assumption) | Why | Evidence or source | Approved by |
-|:--|:--|:--|:--|:--|
+|---|---|---|---|---|
 ```
 
 Intent status lifecycle:
@@ -254,19 +254,19 @@ In Quick mode the intent record has no security overlay or STRIDE table. Constra
    ## Acceptance criteria
 
    | AC | Check (command or manual step) | Result (Pass / Fail / Not run) | Evidence |
-   |:--|:--|:--|:--|
+   |---|---|---|---|
 
    ## Deviations
 
    | Date | Deviation | Evidence (source) | Proposed change | Decision (Approved / Rejected) |
-   |:--|:--|:--|:--|:--|
+   |---|---|---|---|---|
 
    ## Files changed
 
    - <path>: <one-line summary>
 
    ## Not verified
-   
+
    - <anything that could not be checked, and why>
    ```
 
