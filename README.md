@@ -81,3 +81,7 @@ Each skill is self-contained in its own directory with a `SKILL.md` file that de
 3. **Core principles** — guiding philosophy and best practices
 4. **Reference patterns** — templates and examples
 5. **Quality gates** — checklists to ensure work meets standards
+
+## Contributors & Acknowledgements
+
+Special thanks to [Ross Murray](https://github.com/rossmurr4y-shine) for helping test the agent skills and sharing ideas and suggestions along the way.

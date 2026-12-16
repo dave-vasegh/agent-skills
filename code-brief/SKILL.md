@@ -131,42 +131,50 @@ Accepted on: <YYYY-MM-DD, set only at Accepted>
 Overrides: docs/overrides/<ts>-<slug>-overrides.md
 
 ## Start here
+
 - Read the assumptions register before any code.
 - Read the execution boundary and reversibility sections before running anything.
 - <one or two lines on what is already known about the current state of the change>
 
 ## Intent
+
 - Who:
 - Outcome:
 - Why it matters:
 - Priority:
 
 ## Scope
+
 - In scope:
 - Out of scope:
 - Must not be affected (resources outside the repo):
 
 ## Acceptance criteria
+
 - [ ] AC1:
 - [ ] AC2:
 
 ## Definition of done
 
 ## Assumptions register
+
 | ID | Assumption | Evidence (source or none) | Status (Open / Finalised) | Resolution (Confirmed / Changed / Rejected) | Notes |
-|----|------------|---------------------------|---------------------------|---------------------------------------------|-------|
+|:--|:--|:--|:--|:--|:--|
 
 ## Execution boundary
+
 - Agent may run:
 - Agent must not run:
 - Run by the owner (where):
 
 ## Reversibility
+
 - Rollback or teardown:
 - Irreversible actions:
 - Must survive a teardown:
 
 ## Security overlay
+
 - Data classification:
 - Secrets handling:
 - Authentication and authorisation:
@@ -176,8 +184,9 @@ Overrides: docs/overrides/<ts>-<slug>-overrides.md
 - Private identifiers (kept out of git):
 
 ## Threat model (STRIDE)
+
 | Component | Threat category (S/T/R/I/D/E) | Threat | Mitigation | Status (Open / Mitigated / Accepted) |
-|-----------|-------------------------------|--------|------------|--------|
+|:--|:--|:--|:--|:--|
 
 ## Open questions
 ```
@@ -192,7 +201,7 @@ At the same time, create the overrides file `docs/overrides/<ts>-<slug>-override
 Intent: docs/intent/<ts>-<slug>-intent.md
 
 | Date (YYYY-MM-DD) | What changed (default, AC or assumption) | Why | Evidence or source | Approved by |
-|-------------------|------------------------------------------|-----|--------------------|-------------|
+|:--|:--|:--|:--|:--|
 ```
 
 Intent status lifecycle:
@@ -243,17 +252,21 @@ In Quick mode the intent record has no security overlay or STRIDE table. Constra
    Date: <YYYY-MM-DD>
 
    ## Acceptance criteria
+
    | AC | Check (command or manual step) | Result (Pass / Fail / Not run) | Evidence |
-   |----|--------------------------------|--------------------------------|----------|
+   |:--|:--|:--|:--|
 
    ## Deviations
+
    | Date | Deviation | Evidence (source) | Proposed change | Decision (Approved / Rejected) |
-   |------|-----------|-------------------|-----------------|--------------------------------|
+   |:--|:--|:--|:--|:--|
 
    ## Files changed
+
    - <path>: <one-line summary>
 
    ## Not verified
+   
    - <anything that could not be checked, and why>
    ```
 
