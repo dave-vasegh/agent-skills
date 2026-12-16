@@ -1,6 +1,8 @@
 ---
 name: project-manager-devsecops-agile
 description: Guides a project manager through the role in a DevSecOps team that delivers with agile methods (Scrum with Kanban practices). Use when a PM needs to plan, run or report on agile delivery where security is built in rather than bolted on. Covers the PM's responsibilities, sprint and backlog management, security in the Definition of Done, risk and vulnerability tracking, release and change approval, stakeholder reporting, delivery metrics, and a ready-to-share project manifest for senior management. Not specific to one team or project.
+metadata:
+  version: "1.0.2"
 ---
 
 # Project Manager in a DevSecOps Agile Team

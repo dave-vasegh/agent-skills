@@ -1,6 +1,8 @@
 ---
 name: simple-website
 description: Build or extend framework-free websites in plain HTML, CSS and JavaScript (landing pages, portfolios, articles, documentation and small multi-page static sites), from a quick inline prototype to a full site based on the bundled template. Covers semantic HTML, CSS design tokens, dark mode, accessibility, responsive layout, print and reader-mode support. Not for React, Vue, Svelte, Next.js or other framework projects.
+metadata:
+  version: "1.0.1"
 ---
 
 # Simple Website Engineering Standard

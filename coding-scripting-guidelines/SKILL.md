@@ -1,6 +1,8 @@
 ---
 name: coding-scripting-guidelines
 description: Light working rules for coding agents writing, fixing or reviewing code and scripts. Covers the failure points current agents still hit, such as scope creep, unapproved dependencies, version mismatches, guess-driven debugging and weakened tests. Use for everyday changes that don't need a full brief. For larger or riskier changes, use code-brief instead.
+metadata:
+  version: "2.0.1"
 ---
 
 # Coding and Scripting Guidelines

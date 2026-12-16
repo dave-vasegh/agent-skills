@@ -1,6 +1,8 @@
 ---
 name: code-brief
 description: Use when the user asks for a well-articulated prompt, brief or spec for a coding agent, or wants one to build, fix, refactor or review something and needs the instructions written first. Also triggered by /code-brief. Interviews the user to surface assumptions, records intent as a versioned markdown file in the repo with a STRIDE threat model and an assumptions register, checks available tools, then either carries out the brief in the current session or returns it as one copy-ready prompt, as the user chooses. Not for questions about how a coding agent works, or how to install or configure one.
+metadata:
+  version: "2.2.1"
 ---
 
 # Code Brief
